@@ -4,7 +4,7 @@
 # env files (docker-compose.yml), so an image can be shared or inspected safely.
 
 # ── The shared install and package build ──────────────────────────────────
-FROM node:24-alpine AS deps
+FROM node:24.24.0-alpine AS deps
 RUN corepack enable && corepack prepare pnpm@11.25.0 --activate
 WORKDIR /app
 
@@ -31,7 +31,7 @@ RUN pnpm build \
 FROM deps AS migrator-build
 RUN pnpm --filter @community/migrator deploy --legacy --prod /out   && test -f /out/node_modules/node-pg-migrate/bin/node-pg-migrate.js   || (echo "migrator install is missing node-pg-migrate" && exit 1)
 
-FROM node:24-alpine AS migrator
+FROM node:24.24.0-alpine AS migrator
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=migrator-build /out/node_modules ./node_modules
@@ -54,7 +54,7 @@ CMD ["node", "migrate.mjs", "--dir", "migrations"]
 FROM deps AS worker-build
 RUN pnpm --filter @community/worker deploy --legacy --prod /out   && test -f /out/dist/main.js   && test -f /out/node_modules/@community/store/dist/index.js   || (echo "worker install is missing its build or a workspace package" && exit 1)
 
-FROM node:24-alpine AS worker
+FROM node:24.24.0-alpine AS worker
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=worker-build /out ./
@@ -86,7 +86,7 @@ RUN pnpm --filter @community/web build \
 # `output: 'standalone'` traces only what the server reaches. The layout is the
 # monorepo's (outputFileTracingRoot is the workspace root), so the server lands at
 # apps/web/server.js inside /app.
-FROM node:24-alpine AS web
+FROM node:24.24.0-alpine AS web
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
